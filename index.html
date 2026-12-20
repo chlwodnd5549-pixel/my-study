@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MY STUDY</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;padding:20px;
+font-family:sans-serif;
+background:#f3f5fa;color:#222
+}
+
+.container{max-width:850px;margin:auto}
+
+header{
+display:flex;justify-content:space-between;
+align-items:center;flex-wrap:wrap;
+margin-bottom:20px
+}
+
+h1{color:#3157d5}
+
+.card{
+background:white;padding:24px;
+border-radius:16px;margin-bottom:18px;
+box-shadow:0 3px 12px #00000008
+}
+
+button{
+padding:13px 18px;border:0;
+border-radius:10px;font-size:16px;
+cursor:pointer;min-height:44px
+}
+
+.primary{background:#3157d5;color:white}
+.secondary{background:#e9edf5;color:#333}
+.correct{background:#16864b;color:white}
+.wrong{background:#d94343;color:white}
+
+input,textarea{
+width:100%;padding:14px;margin:8px 0 16px;
+border:1px solid #dce1eb;border-radius:10px;
+font-size:16px;font-family:inherit
+}
+
+textarea{min-height:110px}
+
+.menu{
+display:flex;gap:10px;flex-wrap:wrap;
+margin-bottom:20px
+}
+
+.menu button{flex:1}
+
+.question{
+font-size:22px;font-weight:bold;
+line-height:1.7;margin:25px 0
+}
+
+.progress{
+height:8px;background:#e8eaf0;
+border-radius:10px;margin:15px 0
+}
+
+.bar{
+height:100%;background:#3157d5;
+border-radius:10px
+}
+
+.hidden{display:none}
+
+.item{
+padding:15px 0;
+border-bottom:1px solid #eee
+}
+
+.muted{color:#888;font-size:14px}
+
+.answer-box{
+background:#f3f5fa;padding:15px;
+border-radius:10px;margin:10px 0;
+line-height:1.7;white-space:pre-wrap
+}
+
+.result-card{
+border:1px solid #e5e8ef;
+padding:17px;border-radius:12px;
+margin-bottom:15px
+}
+
+.score{
+font-size:42px;color:#3157d5;
+font-weight:bold;text-align:center
+}
+
+.grade-buttons{
+display:flex;gap:10px;margin-top:15px
+}
+
+.grade-buttons button{flex:1}
+
+</style>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#ffffff">
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+<h1>MY STUDY</h1>
+<span>개인 학습실</span>
+</header>
+
+<div class="menu">
+<button class="primary" onclick="showPage('study')">문제 풀기</button>
+<button class="secondary" onclick="showPage('register')">문제 등록</button>
+<button class="secondary" onclick="showPage('list')">문제 관리</button>
+</div>
+
+<!-- 문제 풀이 -->
+
+<section id="studyPage">
+
+<div class="card">
+
+<div id="progressText">0 / 0</div>
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<div class="muted">QUESTION</div>
+
+<div class="question" id="question">
+등록된 문제가 없습니다.
+</div>
+
+<textarea id="myAnswer"
+placeholder="답안을 작성하세요."></textarea>
+
+<div style="display:flex;gap:10px">
+<button class="secondary" onclick="previous()">이전</button>
+<button class="primary" style="flex:1"
+onclick="next()">다음 문제</button>
+</div>
+
+<button class="primary"
+style="width:100%;margin-top:15px"
+onclick="finish()">전체 풀이 완료 및 채점</button>
+
+</div>
+</section>
+
+<!-- 채점 결과 -->
+
+<section id="resultPage" class="hidden">
+
+<div class="card">
+<h2 style="text-align:center">채점 결과</h2>
+
+<div class="score" id="score">0%</div>
+
+<p style="text-align:center" id="scoreText">
+채점을 진행해 주세요.
+</p>
+</div>
+
+<div id="resultList"></div>
+
+<div class="card">
+<button class="primary"
+style="width:100%"
+onclick="restart()">다시 문제 풀기</button>
+</div>
+
+</section>
+
+<!-- 문제 등록 -->
+
+<section id="registerPage" class="hidden">
+
+<div class="card">
+
+<h2>새 문제 등록</h2>
+
+<label>과목명</label>
+<input id="subjectInput" placeholder="예: 소방학개론">
+
+<label>문제 지문</label>
+<textarea id="questionInput"></textarea>
+
+<label>모범 답안</label>
+<textarea id="answerInput"></textarea>
+
+<label>해설</label>
+<textarea id="explanationInput"></textarea>
+
+<button class="primary"
+style="width:100%"
+onclick="addQuestion()">문제 저장하기</button>
+
+<p id="message" class="muted"></p>
+
+</div>
+</section>
+
+<!-- 문제 관리 -->
+
+<section id="listPage" class="hidden">
+
+<div class="card">
+<h2>등록된 문제</h2>
+<div id="questionList"></div>
+</div>
+
+</section>
+
+</div>
+
+<script>
+
+let questions=[];
+
+try{
+questions=JSON.parse(localStorage.getItem("myQuestions"))||[];
+}catch(e){questions=[]}
+
+let myAnswers=[];
+let grades=[];
+let current=0;
+
+function saveData(){
+localStorage.setItem("myQuestions",JSON.stringify(questions));
+}
+
+function showPage(page){
+
+["studyPage","registerPage","listPage","resultPage"]
+.forEach(id=>document.getElementById(id).classList.add("hidden"));
+
+document.getElementById(page+"Page").classList.remove("hidden");
+
+if(page==="study")display();
+if(page==="list")displayList();
+
+}
+
+function addQuestion(){
+
+let subject=document.getElementById("subjectInput").value.trim();
+let question=document.getElementById("questionInput").value.trim();
+let answer=document.getElementById("answerInput").value.trim();
+let explanation=document.getElementById("explanationInput").value.trim();
+
+if(!subject||!question||!answer){
+alert("과목명, 문제, 정답을 입력해 주세요.");
+return;
+}
+
+questions.push({subject,question,answer,explanation});
+myAnswers.push("");
+
+saveData();
+
+document.getElementById("subjectInput").value="";
+document.getElementById("questionInput").value="";
+document.getElementById("answerInput").value="";
+document.getElementById("explanationInput").value="";
+
+document.getElementById("message").innerText="문제가 저장되었습니다!";
+
+}
+
+function display(){
+
+if(questions.length===0){
+document.getElementById("question").innerText="등록된 문제가 없습니다.";
+document.getElementById("progressText").innerText="0 / 0";
+document.getElementById("myAnswer").value="";
+document.getElementById("bar").style.width="0%";
+return;
+}
+
+current=Math.min(current,questions.length-1);
+
+document.getElementById("question").innerText=questions[current].question;
+
+document.getElementById("myAnswer").value=myAnswers[current]||"";
+
+document.getElementById("progressText").innerText=
+(current+1)+" / "+questions.length;
+
+document.getElementById("bar").style.width=
+((current+1)/questions.length*100)+"%";
+
+}
+
+function saveAnswer(){
+myAnswers[current]=document.getElementById("myAnswer").value;
+}
+
+function next(){
+
+if(!questions.length)return;
+
+saveAnswer();
+
+if(current<questions.length-1){
+current++;
+display();
+}else{
+alert("마지막 문제입니다!");
+}
+
+}
+
+function previous(){
+
+if(!questions.length)return;
+
+saveAnswer();
+
+if(current>0){
+current--;
+display();
+}
+
+}
+
+// 일괄 채점 화면
+
+function finish(){
+
+if(!questions.length){
+alert("등록된 문제가 없습니다.");
+return;
+}
+
+saveAnswer();
+
+grades = questions.map((q,i)=>{
+
+let my = (myAnswers[i] || "").replace(/\s/g,"");
+let correct = (q.answer || "").replace(/\s/g,"");
+
+return my === correct && my !== "";
+
+});
+
+document.getElementById("studyPage").classList.add("hidden");
+document.getElementById("resultPage").classList.remove("hidden");
+
+showResults();
+
+}
+  
+function showResults(){
+
+let list=document.getElementById("resultList");
+list.innerHTML="";
+
+questions.forEach((q,i)=>{
+
+let card=document.createElement("div");
+card.className="card result-card";
+
+let title=document.createElement("h3");
+title.textContent=(i+1)+". "+q.question;
+
+let mine=document.createElement("div");
+mine.innerHTML="<strong>내 답안</strong>";
+
+let mineText=document.createElement("div");
+mineText.className="answer-box";
+mineText.textContent=myAnswers[i]||"답안 미작성";
+
+let correct=document.createElement("div");
+correct.innerHTML="<strong>모범 답안</strong>";
+
+let correctText=document.createElement("div");
+correctText.className="answer-box";
+correctText.textContent=q.answer;
+
+let explanation=document.createElement("div");
+explanation.className="muted";
+explanation.textContent=q.explanation?
+"해설: "+q.explanation:"";
+
+let buttons=document.createElement("div");
+buttons.className="grade-buttons";
+
+let yes=document.createElement("button");
+yes.className="correct";
+yes.textContent="정답";
+
+let no=document.createElement("button");
+no.className="wrong";
+no.textContent="오답";
+
+yes.onclick=()=>mark(i,true);
+no.onclick=()=>mark(i,false);
+
+if(grades[i] !== null){
+yes.disabled = true;
+no.disabled = true;
+}
+  
+buttons.append(yes,no);
+
+let status=document.createElement("p");
+status.id="status"+i;
+status.className="muted";
+status.textContent =
+grades[i] === true ? "✓ 정답" :
+grades[i] === false ? "✗ 오답" :
+"채점되지 않았습니다.";
+card.append(title,mine,mineText,correct,correctText,explanation,buttons,status);
+
+list.appendChild(card);
+
+});
+
+updateScore();
+
+}
+
+function mark(index,isCorrect){
+
+grades[index]=isCorrect;
+
+let status=document.getElementById("status"+index);
+
+status.textContent=isCorrect?"✓ 정답으로 판정되었습니다.":"✗ 오답으로 판정되었습니다.";
+
+status.style.color=isCorrect?"#16864b":"#d94343";
+
+updateScore();
+
+}
+
+function updateScore(){
+
+let done=grades.filter(x=>x!==null).length;
+let correct=grades.filter(x=>x===true).length;
+
+let rate=done===0?0:Math.round(correct/done*100);
+
+document.getElementById("score").innerText=rate+"%";
+
+document.getElementById("scoreText").innerText=
+"채점 완료: "+done+"/"+questions.length+
+"문제 · 정답: "+correct+"개 · 오답: "+
+(grades.filter(x=>x===false).length)+"개";
+
+}
+
+function restart(){
+
+current=0;
+myAnswers=Array(questions.length).fill("");
+grades=[];
+
+document.getElementById("resultPage").classList.add("hidden");
+document.getElementById("studyPage").classList.remove("hidden");
+
+display();
+
+}
+
+function displayList(){
+
+let list=document.getElementById("questionList");
+list.innerHTML="";
+
+if(!questions.length){
+list.innerText="등록된 문제가 없습니다.";
+return;
+}
+
+questions.forEach((q,index)=>{
+
+let div=document.createElement("div");
+div.className="item";
+
+let title=document.createElement("strong");
+title.textContent=(index+1)+". ["+q.subject+"] "+q.question;
+
+let answer=document.createElement("p");
+answer.className="muted";
+answer.textContent="정답: "+q.answer;
+
+let remove=document.createElement("button");
+remove.className="secondary";
+remove.textContent="삭제";
+
+remove.onclick=()=>{
+
+if(confirm("이 문제를 삭제할까요?")){
+
+questions.splice(index,1);
+myAnswers.splice(index,1);
+
+saveData();
+displayList();
+
+}
+
+};
+
+div.append(title,answer,remove);
+list.appendChild(div);
+
+});
+
+}
+
+display();
+
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+</script>
+</body>
+</html>
