@@ -2,533 +2,707 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MY STUDY</title>
 
-<style>
-*{box-sizing:border-box}
-
-body{
-margin:0;padding:20px;
-font-family:sans-serif;
-background:#f3f5fa;color:#222
-}
-
-.container{max-width:850px;margin:auto}
-
-header{
-display:flex;justify-content:space-between;
-align-items:center;flex-wrap:wrap;
-margin-bottom:20px
-}
-
-h1{color:#3157d5}
-
-.card{
-background:white;padding:24px;
-border-radius:16px;margin-bottom:18px;
-box-shadow:0 3px 12px #00000008
-}
-
-button{
-padding:13px 18px;border:0;
-border-radius:10px;font-size:16px;
-cursor:pointer;min-height:44px
-}
-
-.primary{background:#3157d5;color:white}
-.secondary{background:#e9edf5;color:#333}
-.correct{background:#16864b;color:white}
-.wrong{background:#d94343;color:white}
-
-input,textarea{
-width:100%;padding:14px;margin:8px 0 16px;
-border:1px solid #dce1eb;border-radius:10px;
-font-size:16px;font-family:inherit
-}
-
-textarea{min-height:110px}
-
-.menu{
-display:flex;gap:10px;flex-wrap:wrap;
-margin-bottom:20px
-}
-
-.menu button{flex:1}
-
-.question{
-font-size:22px;font-weight:bold;
-line-height:1.7;margin:25px 0
-}
-
-.progress{
-height:8px;background:#e8eaf0;
-border-radius:10px;margin:15px 0
-}
-
-.bar{
-height:100%;background:#3157d5;
-border-radius:10px
-}
-
-.hidden{display:none}
-
-.item{
-padding:15px 0;
-border-bottom:1px solid #eee
-}
-
-.muted{color:#888;font-size:14px}
-
-.answer-box{
-background:#f3f5fa;padding:15px;
-border-radius:10px;margin:10px 0;
-line-height:1.7;white-space:pre-wrap
-}
-
-.result-card{
-border:1px solid #e5e8ef;
-padding:17px;border-radius:12px;
-margin-bottom:15px
-}
-
-.score{
-font-size:42px;color:#3157d5;
-font-weight:bold;text-align:center
-}
-
-.grade-buttons{
-display:flex;gap:10px;margin-top:15px
-}
-
-.grade-buttons button{flex:1}
-
-</style>
-  <link rel="manifest" href="./manifest.json">
+<link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#ffffff">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background: #f4f6fa;
+    color: #222;
+}
+
+.container {
+    max-width: 700px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    padding: 20px;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+button {
+    border: none;
+    padding: 14px;
+    border-radius: 10px;
+    background: #3454d1;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+nav button {
+    flex: 1;
+}
+
+button:disabled {
+    background: #aaa;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+
+h2 {
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    margin-top: 18px;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 16px;
+    font-family: inherit;
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.full {
+    width: 100%;
+    margin-top: 15px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.question {
+    font-size: 20px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    margin: 20px 0;
+}
+
+.progress {
+    color: #3454d1;
+    font-weight: bold;
+}
+
+.result-item {
+    border-bottom: 1px solid #eee;
+    padding: 18px 0;
+    line-height: 1.7;
+}
+
+.correct {
+    color: #168447;
+    font-weight: bold;
+}
+
+.wrong {
+    color: #d33;
+    font-weight: bold;
+}
+
+.small {
+    font-size: 13px;
+    color: #777;
+}
+
+.delete {
+    background: #d94343;
+}
+
+.secondary {
+    background: #777;
+}
+
+.row {
+    display: flex;
+    gap: 10px;
+}
+
+.row button {
+    flex: 1;
+}
+</style>
 </head>
 
 <body>
 
 <div class="container">
 
-<header>
-<h1>MY STUDY</h1>
-<span>개인 학습실</span>
-</header>
+<header>MY STUDY</header>
 
-<div class="menu">
-<button class="primary" onclick="showPage('study')">문제 풀기</button>
-<button class="secondary" onclick="showPage('register')">문제 등록</button>
-<button class="secondary" onclick="showPage('list')">문제 관리</button>
-</div>
+<nav>
+<button onclick="showPage('homePage')">문제 풀기</button>
+<button onclick="showPage('registerPage')">문제 등록</button>
+<button onclick="showPage('listPage')">문제 관리</button>
+</nav>
 
-<!-- 문제 풀이 -->
+<!-- 홈 화면 -->
 
-<section id="studyPage">
+<section id="homePage">
 
 <div class="card">
 
-<div id="progressText">0 / 0</div>
+<h2>문제 출제 설정</h2>
 
-<div class="progress">
-<div class="bar" id="bar"></div>
-</div>
+<label>과목 선택</label>
 
-<div class="muted">QUESTION</div>
+<select id="subjectSelect">
+<option value="전체">전체 과목</option>
+</select>
 
-<div class="question" id="question">
-등록된 문제가 없습니다.
-</div>
+<p class="small">
+등록된 과목을 자동으로 불러옵니다.
+</p>
 
-<textarea id="myAnswer"
-placeholder="답안을 작성하세요."></textarea>
-
-<div style="display:flex;gap:10px">
-<button class="secondary" onclick="previous()">이전</button>
-<button class="primary" style="flex:1"
-onclick="next()">다음 문제</button>
-</div>
-
-<button class="primary"
-style="width:100%;margin-top:15px"
-onclick="finish()">전체 풀이 완료 및 채점</button>
+<button class="full" onclick="startStudy()">
+랜덤 출제 시작
+</button>
 
 </div>
+
 </section>
 
-<!-- 채점 결과 -->
+
+<!-- 문제 풀이 화면 -->
+
+<section id="studyPage" class="hidden">
+
+<div class="card">
+
+<div class="progress" id="progress"></div>
+
+<div class="question" id="questionText"></div>
+
+<label>내 답안</label>
+
+<textarea id="myAnswer"
+placeholder="답안을 입력하세요."
+oninput="saveAnswer()"></textarea>
+
+<div class="row">
+
+<button class="secondary" onclick="previous()">
+이전
+</button>
+
+<button onclick="next()">
+다음
+</button>
+
+</div>
+
+<button class="full" onclick="finish()">
+전체 풀이 완료 및 채점
+</button>
+
+</div>
+
+</section>
+
+
+<!-- 결과 화면 -->
 
 <section id="resultPage" class="hidden">
 
 <div class="card">
-<h2 style="text-align:center">채점 결과</h2>
 
-<div class="score" id="score">0%</div>
+<h2>채점 결과</h2>
 
-<p style="text-align:center" id="scoreText">
-채점을 진행해 주세요.
-</p>
-</div>
+<h1 id="score"></h1>
 
 <div id="resultList"></div>
 
-<div class="card">
-<button class="primary"
-style="width:100%"
-onclick="restart()">다시 문제 풀기</button>
+<button class="full" onclick="showPage('homePage')">
+홈으로 돌아가기
+</button>
+
 </div>
 
 </section>
 
-<!-- 문제 등록 -->
+
+<!-- 문제 등록 화면 -->
 
 <section id="registerPage" class="hidden">
 
 <div class="card">
 
-<h2>새 문제 등록</h2>
+<h2>문제 등록</h2>
 
 <label>과목명</label>
-<input id="subjectInput" placeholder="예: 소방학개론">
+
+<input id="subjectInput"
+placeholder="예: 소방학개론">
 
 <label>문제 지문</label>
-<textarea id="questionInput"></textarea>
+
+<textarea id="questionInput"
+placeholder="문제를 입력하세요."></textarea>
 
 <label>모범 답안</label>
-<textarea id="answerInput"></textarea>
+
+<textarea id="answerInput"
+placeholder="정답을 입력하세요."></textarea>
 
 <label>해설</label>
-<textarea id="explanationInput"></textarea>
 
-<button class="primary"
-style="width:100%"
-onclick="addQuestion()">문제 저장하기</button>
+<textarea id="explanationInput"
+placeholder="해설을 입력하세요."></textarea>
 
-<p id="message" class="muted"></p>
+<button class="full" onclick="addQuestion()">
+문제 저장
+</button>
 
 </div>
+
 </section>
 
-<!-- 문제 관리 -->
+
+<!-- 문제 관리 화면 -->
 
 <section id="listPage" class="hidden">
 
 <div class="card">
+
 <h2>등록된 문제</h2>
+
 <div id="questionList"></div>
+
 </div>
 
 </section>
 
 </div>
 
+
 <script>
 
-let questions=[];
+// 저장된 문제 불러오기
 
-try{
-questions=JSON.parse(localStorage.getItem("myQuestions"))||[];
-}catch(e){questions=[]}
+let questions = JSON.parse(
+localStorage.getItem("myQuestions") || "[]"
+);
 
-let myAnswers=[];
-let grades=[];
-let current=0;
+let myAnswers = [];
+let grades = [];
+let current = 0;
+let studyQuestions = [];
 
-function saveData(){
-localStorage.setItem("myQuestions",JSON.stringify(questions));
+
+// 데이터 저장
+
+function saveData() {
+    localStorage.setItem(
+        "myQuestions",
+        JSON.stringify(questions)
+    );
 }
 
-function showPage(page){
 
-["studyPage","registerPage","listPage","resultPage"]
-.forEach(id=>document.getElementById(id).classList.add("hidden"));
+// 화면 전환
 
-document.getElementById(page+"Page").classList.remove("hidden");
+function showPage(page) {
 
-if(page==="study")display();
-if(page==="list")displayList();
+    document.querySelectorAll("section").forEach(section => {
+        section.classList.add("hidden");
+    });
 
+    document.getElementById(page).classList.remove("hidden");
+
+    if(page === "homePage") {
+        updateSubjects();
+    }
+
+    if(page === "listPage") {
+        displayList();
+    }
 }
 
-function addQuestion(){
 
-let subject=document.getElementById("subjectInput").value.trim();
-let question=document.getElementById("questionInput").value.trim();
-let answer=document.getElementById("answerInput").value.trim();
-let explanation=document.getElementById("explanationInput").value.trim();
+// 과목 목록 자동 생성
 
-if(!subject||!question||!answer){
-alert("과목명, 문제, 정답을 입력해 주세요.");
-return;
+function updateSubjects() {
+
+    const select = document.getElementById("subjectSelect");
+
+    const selected = select.value;
+
+    const subjects = [
+        ...new Set(
+            questions
+            .map(q => q.subject.trim())
+            .filter(s => s !== "")
+        )
+    ];
+
+    select.innerHTML = "";
+
+    const allOption = document.createElement("option");
+    allOption.value = "전체";
+    allOption.textContent = "전체 과목";
+
+    select.appendChild(allOption);
+
+    subjects.forEach(subject => {
+
+        const option = document.createElement("option");
+
+        option.value = subject;
+        option.textContent = subject;
+
+        select.appendChild(option);
+
+    });
+
+    if(subjects.includes(selected)) {
+        select.value = selected;
+    }
 }
 
-questions.push({subject,question,answer,explanation});
-myAnswers.push("");
 
-saveData();
+// 문제 등록
 
-document.getElementById("subjectInput").value="";
-document.getElementById("questionInput").value="";
-document.getElementById("answerInput").value="";
-document.getElementById("explanationInput").value="";
+function addQuestion() {
 
-document.getElementById("message").innerText="문제가 저장되었습니다!";
+    const subject = document
+        .getElementById("subjectInput").value.trim();
 
-}
+    const question = document
+        .getElementById("questionInput").value.trim();
 
-function display(){
+    const answer = document
+        .getElementById("answerInput").value.trim();
 
-if(questions.length===0){
-document.getElementById("question").innerText="등록된 문제가 없습니다.";
-document.getElementById("progressText").innerText="0 / 0";
-document.getElementById("myAnswer").value="";
-document.getElementById("bar").style.width="0%";
-return;
-}
+    const explanation = document
+        .getElementById("explanationInput").value.trim();
 
-current=Math.min(current,questions.length-1);
+    if(!subject || !question || !answer) {
+        alert("과목명, 문제, 모범 답안을 입력해주세요.");
+        return;
+    }
 
-document.getElementById("question").innerText=questions[current].question;
+    questions.push({
+        subject,
+        question,
+        answer,
+        explanation
+    });
 
-document.getElementById("myAnswer").value=myAnswers[current]||"";
+    saveData();
 
-document.getElementById("progressText").innerText=
-(current+1)+" / "+questions.length;
+    document.getElementById("subjectInput").value = "";
+    document.getElementById("questionInput").value = "";
+    document.getElementById("answerInput").value = "";
+    document.getElementById("explanationInput").value = "";
 
-document.getElementById("bar").style.width=
-((current+1)/questions.length*100)+"%";
+    alert("문제가 저장되었습니다.");
 
-}
-
-function saveAnswer(){
-myAnswers[current]=document.getElementById("myAnswer").value;
-}
-
-function next(){
-
-if(!questions.length)return;
-
-saveAnswer();
-
-if(current<questions.length-1){
-current++;
-display();
-}else{
-alert("마지막 문제입니다!");
-}
-
-}
-
-function previous(){
-
-if(!questions.length)return;
-
-saveAnswer();
-
-if(current>0){
-current--;
-display();
-}
-
-}
-
-// 일괄 채점 화면
-
-function finish(){
-
-if(!questions.length){
-alert("등록된 문제가 없습니다.");
-return;
-}
-
-saveAnswer();
-
-grades = questions.map((q,i)=>{
-
-let my = (myAnswers[i] || "").replace(/\s/g,"");
-let correct = (q.answer || "").replace(/\s/g,"");
-
-return my === correct && my !== "";
-
-});
-
-document.getElementById("studyPage").classList.add("hidden");
-document.getElementById("resultPage").classList.remove("hidden");
-
-showResults();
-
-}
-  
-function showResults(){
-
-let list=document.getElementById("resultList");
-list.innerHTML="";
-
-questions.forEach((q,i)=>{
-
-let card=document.createElement("div");
-card.className="card result-card";
-
-let title=document.createElement("h3");
-title.textContent=(i+1)+". "+q.question;
-
-let mine=document.createElement("div");
-mine.innerHTML="<strong>내 답안</strong>";
-
-let mineText=document.createElement("div");
-mineText.className="answer-box";
-mineText.textContent=myAnswers[i]||"답안 미작성";
-
-let correct=document.createElement("div");
-correct.innerHTML="<strong>모범 답안</strong>";
-
-let correctText=document.createElement("div");
-correctText.className="answer-box";
-correctText.textContent=q.answer;
-
-let explanation=document.createElement("div");
-explanation.className="muted";
-explanation.textContent=q.explanation?
-"해설: "+q.explanation:"";
-
-let buttons=document.createElement("div");
-buttons.className="grade-buttons";
-
-let yes=document.createElement("button");
-yes.className="correct";
-yes.textContent="정답";
-
-let no=document.createElement("button");
-no.className="wrong";
-no.textContent="오답";
-
-yes.onclick=()=>mark(i,true);
-no.onclick=()=>mark(i,false);
-
-if(grades[i] !== null){
-yes.disabled = true;
-no.disabled = true;
-}
-  
-buttons.append(yes,no);
-
-let status=document.createElement("p");
-status.id="status"+i;
-status.className="muted";
-status.textContent =
-grades[i] === true ? "✓ 정답" :
-grades[i] === false ? "✗ 오답" :
-"채점되지 않았습니다.";
-card.append(title,mine,mineText,correct,correctText,explanation,buttons,status);
-
-list.appendChild(card);
-
-});
-
-updateScore();
+    updateSubjects();
 
 }
 
-function mark(index,isCorrect){
 
-grades[index]=isCorrect;
+// 랜덤 문제 출제
 
-let status=document.getElementById("status"+index);
+function startStudy() {
 
-status.textContent=isCorrect?"✓ 정답으로 판정되었습니다.":"✗ 오답으로 판정되었습니다.";
+    if(questions.length === 0) {
+        alert("먼저 문제를 등록해주세요.");
+        return;
+    }
 
-status.style.color=isCorrect?"#16864b":"#d94343";
+    const selectedSubject =
+        document.getElementById("subjectSelect").value;
 
-updateScore();
+    let filteredQuestions = questions.filter(q => {
 
-}
+        if(selectedSubject === "전체") {
+            return true;
+        }
 
-function updateScore(){
+        return q.subject.trim() === selectedSubject;
 
-let done=grades.filter(x=>x!==null).length;
-let correct=grades.filter(x=>x===true).length;
+    });
 
-let rate=done===0?0:Math.round(correct/done*100);
+    if(filteredQuestions.length === 0) {
+        alert("해당 과목에 등록된 문제가 없습니다.");
+        return;
+    }
 
-document.getElementById("score").innerText=rate+"%";
+    // 문제 순서 무작위 섞기
 
-document.getElementById("scoreText").innerText=
-"채점 완료: "+done+"/"+questions.length+
-"문제 · 정답: "+correct+"개 · 오답: "+
-(grades.filter(x=>x===false).length)+"개";
+    studyQuestions = [...filteredQuestions];
 
-}
+    for(let i = studyQuestions.length - 1; i > 0; i--) {
 
-function restart(){
+        const j = Math.floor(Math.random() * (i + 1));
 
-current=0;
-myAnswers=Array(questions.length).fill("");
-grades=[];
+        [studyQuestions[i], studyQuestions[j]] =
+        [studyQuestions[j], studyQuestions[i]];
 
-document.getElementById("resultPage").classList.add("hidden");
-document.getElementById("studyPage").classList.remove("hidden");
+    }
 
-display();
+    myAnswers = Array(studyQuestions.length).fill("");
 
-}
+    grades = [];
 
-function displayList(){
+    current = 0;
 
-let list=document.getElementById("questionList");
-list.innerHTML="";
+    display();
 
-if(!questions.length){
-list.innerText="등록된 문제가 없습니다.";
-return;
-}
-
-questions.forEach((q,index)=>{
-
-let div=document.createElement("div");
-div.className="item";
-
-let title=document.createElement("strong");
-title.textContent=(index+1)+". ["+q.subject+"] "+q.question;
-
-let answer=document.createElement("p");
-answer.className="muted";
-answer.textContent="정답: "+q.answer;
-
-let remove=document.createElement("button");
-remove.className="secondary";
-remove.textContent="삭제";
-
-remove.onclick=()=>{
-
-if(confirm("이 문제를 삭제할까요?")){
-
-questions.splice(index,1);
-myAnswers.splice(index,1);
-
-saveData();
-displayList();
+    showPage("studyPage");
 
 }
 
-};
 
-div.append(title,answer,remove);
-list.appendChild(div);
+// 문제 표시
 
-});
+function display() {
+
+    if(studyQuestions.length === 0) return;
+
+    document.getElementById("progress").textContent =
+        `${current + 1} / ${studyQuestions.length}`;
+
+    document.getElementById("questionText").textContent =
+        studyQuestions[current].question;
+
+    document.getElementById("myAnswer").value =
+        myAnswers[current] || "";
 
 }
 
-display();
+
+// 답안 저장
+
+function saveAnswer() {
+
+    if(studyQuestions.length === 0) return;
+
+    myAnswers[current] =
+        document.getElementById("myAnswer").value;
+
+}
+
+
+// 다음 문제
+
+function next() {
+
+    saveAnswer();
+
+    if(current < studyQuestions.length - 1) {
+        current++;
+        display();
+    }
+
+}
+
+
+// 이전 문제
+
+function previous() {
+
+    saveAnswer();
+
+    if(current > 0) {
+        current--;
+        display();
+    }
+
+}
+
+
+// 전체 채점
+
+function finish() {
+
+    if(studyQuestions.length === 0) return;
+
+    saveAnswer();
+
+    grades = studyQuestions.map((q, i) => {
+
+        const my = (myAnswers[i] || "").replace(/\s/g, "");
+
+        const correct = (q.answer || "").replace(/\s/g, "");
+
+        return my === correct && my !== "";
+
+    });
+
+    showResults();
+
+    showPage("resultPage");
+
+}
+
+
+// 결과 표시
+
+function showResults() {
+
+    const resultList =
+        document.getElementById("resultList");
+
+    resultList.innerHTML = "";
+
+    let correctCount = 0;
+
+    studyQuestions.forEach((q, i) => {
+
+        if(grades[i]) correctCount++;
+
+        const div = document.createElement("div");
+
+        div.className = "result-item";
+
+        const title = document.createElement("strong");
+        title.textContent = `${i + 1}. ${q.subject}`;
+
+        const status = document.createElement("p");
+
+        status.className =
+            grades[i] ? "correct" : "wrong";
+
+        status.textContent =
+            grades[i] ? "✓ 정답" : "✗ 오답";
+
+        const my = document.createElement("p");
+        my.textContent = "내 답안: " + (myAnswers[i] || "미입력");
+
+        const answer = document.createElement("p");
+        answer.textContent = "모범 답안: " + q.answer;
+
+        const explanation = document.createElement("p");
+        explanation.textContent = "해설: " + (q.explanation || "해설 없음");
+
+        div.appendChild(title);
+        div.appendChild(status);
+        div.appendChild(my);
+        div.appendChild(answer);
+        div.appendChild(explanation);
+
+        resultList.appendChild(div);
+
+    });
+
+    const percent = Math.round(
+        correctCount / studyQuestions.length * 100
+    );
+
+    document.getElementById("score").textContent =
+        `${correctCount} / ${studyQuestions.length} (${percent}%)`;
+
+}
+
+
+// 문제 관리
+
+function displayList() {
+
+    const list =
+        document.getElementById("questionList");
+
+    list.innerHTML = "";
+
+    if(questions.length === 0) {
+        list.textContent = "등록된 문제가 없습니다.";
+        return;
+    }
+
+    questions.forEach((q, i) => {
+
+        const div = document.createElement("div");
+
+        div.className = "result-item";
+
+        const title = document.createElement("strong");
+        title.textContent = `${i + 1}. ${q.subject}`;
+
+        const content = document.createElement("p");
+        content.textContent = q.question;
+
+        const button = document.createElement("button");
+
+        button.textContent = "삭제";
+        button.className = "delete";
+
+        button.onclick = () => deleteQuestion(i);
+
+        div.appendChild(title);
+        div.appendChild(content);
+        div.appendChild(button);
+
+        list.appendChild(div);
+
+    });
+
+}
+
+
+// 문제 삭제
+
+function deleteQuestion(index) {
+
+    if(!confirm("이 문제를 삭제할까요?")) return;
+
+    questions.splice(index, 1);
+
+    saveData();
+
+    displayList();
+
+    updateSubjects();
+
+}
+
+
+// 서비스 워커 등록
+
+if("serviceWorker" in navigator) {
+
+    window.addEventListener("load", () => {
+
+        navigator.serviceWorker.register("./sw.js");
+
+    });
+
+}
+
+
+// 최초 실행
+
+updateSubjects();
 
 </script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
-  });
-}
-</script>
+
 </body>
 </html>
