@@ -204,8 +204,9 @@ textarea {
 
 <textarea id="myAnswer"
 placeholder="답안을 입력하세요."
-oninput="saveAnswer()"></textarea>
-
+oninput="saveAnswer()"
+onkeydown="handleAnswerKey(event)"></textarea>
+  
 <div class="row">
 
 <button class="secondary" onclick="previous()">
@@ -484,9 +485,82 @@ function startStudy() {
 
 // 문제 표시
 
-function display() {
+function displayList() {
 
-    if(studyQuestions.length === 0) return;
+    const list = document.getElementById("questionList");
+
+    list.innerHTML = "";
+
+    if(questions.length === 0) {
+        list.textContent = "등록된 문제가 없습니다.";
+        return;
+    }
+
+    questions.forEach((q, i) => {
+
+        const div = document.createElement("div");
+        div.className = "result-item";
+
+        const title = document.createElement("strong");
+        title.textContent = `${i + 1}. ${q.subject}`;
+
+        const questionLabel = document.createElement("p");
+        questionLabel.textContent = "문제";
+
+        const questionInput = document.createElement("textarea");
+        questionInput.value = q.question;
+
+        const answerLabel = document.createElement("p");
+        answerLabel.textContent = "모범 답안";
+
+        const answerInput = document.createElement("textarea");
+        answerInput.value = q.answer;
+
+        const saveButton = document.createElement("button");
+        saveButton.textContent = "수정 내용 저장";
+
+        saveButton.onclick = () => {
+
+            if(!questionInput.value.trim() ||
+               !answerInput.value.trim()) {
+
+                alert("문제와 답안을 입력해주세요.");
+                return;
+
+            }
+
+            questions[i].question = questionInput.value.trim();
+            questions[i].answer = answerInput.value.trim();
+
+            saveData();
+
+            alert("수정 내용이 저장되었습니다!");
+
+        };
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "삭제";
+        deleteButton.className = "delete";
+
+        deleteButton.onclick = () => deleteQuestion(i);
+
+        div.appendChild(title);
+        div.appendChild(questionLabel);
+        div.appendChild(questionInput);
+        div.appendChild(answerLabel);
+        div.appendChild(answerInput);
+        div.appendChild(saveButton);
+        div.appendChild(deleteButton);
+
+        list.appendChild(div);
+
+    });
+
+}
+
+  // 문제 표시
+
+function display() {
 
     document.getElementById("progress").textContent =
         `${current + 1} / ${studyQuestions.length}`;
@@ -498,8 +572,7 @@ function display() {
         myAnswers[current] || "";
 
 }
-
-
+  
 // 답안 저장
 
 function saveAnswer() {
@@ -524,7 +597,23 @@ function next() {
     }
 
 }
+  function handleAnswerKey(event) {
 
+    if(event.key === "Enter" && !event.shiftKey) {
+
+        event.preventDefault();
+
+        saveAnswer();
+
+        if(current < studyQuestions.length - 1) {
+            next();
+        } else {
+            alert("마지막 문제입니다!");
+        }
+
+    }
+
+}
 
 // 이전 문제
 
@@ -628,8 +717,7 @@ function showResults() {
 
 function displayList() {
 
-    const list =
-        document.getElementById("questionList");
+    const list = document.getElementById("questionList");
 
     list.innerHTML = "";
 
@@ -641,32 +729,81 @@ function displayList() {
     questions.forEach((q, i) => {
 
         const div = document.createElement("div");
-
         div.className = "result-item";
 
         const title = document.createElement("strong");
         title.textContent = `${i + 1}. ${q.subject}`;
 
-        const content = document.createElement("p");
-        content.textContent = q.question;
+        const subjectInput = document.createElement("input");
+        subjectInput.value = q.subject;
 
-        const button = document.createElement("button");
+        const questionLabel = document.createElement("p");
+        questionLabel.textContent = "문제 지문";
 
-        button.textContent = "삭제";
-        button.className = "delete";
+        const questionInput = document.createElement("textarea");
+        questionInput.value = q.question;
 
-        button.onclick = () => deleteQuestion(i);
+        const answerLabel = document.createElement("p");
+        answerLabel.textContent = "모범 답안";
+
+        const answerInput = document.createElement("textarea");
+        answerInput.value = q.answer;
+
+        const explanationLabel = document.createElement("p");
+        explanationLabel.textContent = "해설";
+
+        const explanationInput = document.createElement("textarea");
+        explanationInput.value = q.explanation || "";
+
+        const saveButton = document.createElement("button");
+        saveButton.textContent = "수정 내용 저장";
+
+        saveButton.onclick = () => {
+
+            if(
+                !subjectInput.value.trim() ||
+                !questionInput.value.trim() ||
+                !answerInput.value.trim()
+            ) {
+                alert("과목명, 문제, 답안을 입력해주세요.");
+                return;
+            }
+
+            questions[i].subject = subjectInput.value.trim();
+            questions[i].question = questionInput.value.trim();
+            questions[i].answer = answerInput.value.trim();
+            questions[i].explanation = explanationInput.value.trim();
+
+            saveData();
+
+            updateSubjects();
+
+            alert("수정 내용이 저장되었습니다!");
+
+        };
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "삭제";
+        deleteButton.className = "delete";
+
+        deleteButton.onclick = () => deleteQuestion(i);
 
         div.appendChild(title);
-        div.appendChild(content);
-        div.appendChild(button);
+        div.appendChild(subjectInput);
+        div.appendChild(questionLabel);
+        div.appendChild(questionInput);
+        div.appendChild(answerLabel);
+        div.appendChild(answerInput);
+        div.appendChild(explanationLabel);
+        div.appendChild(explanationInput);
+        div.appendChild(saveButton);
+        div.appendChild(deleteButton);
 
         list.appendChild(div);
 
     });
 
 }
-
 
 // 문제 삭제
 
